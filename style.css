@@ -1,0 +1,28 @@
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#fdf3d8;color:#33301f}
+header{padding:22px 5vw 4px;display:flex;gap:15px;align-items:center;max-width:820px;margin:auto}
+.logo{width:56px;height:56px}h1{margin:0;font-size:clamp(24px,4vw,36px)}
+.badge{background:#2b6cb0;color:#fff;font-size:11px;padding:3px 10px;border-radius:11px;vertical-align:middle}
+main{max-width:820px;margin:auto;padding:16px 5vw 48px}
+.levels{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+.levels button{flex:1;min-width:150px;padding:15px;border-radius:13px;border:3px solid #e2cf96;background:#fff;cursor:pointer;font-size:15px;text-align:left}
+.levels button.active{border-color:#2b6cb0;background:#e8f1fb}
+.levels b{display:block;font-size:18px}
+.panel{background:#fff;border:1px solid #e8dcb4;border-radius:16px;padding:26px;text-align:center}
+#feedback{font-size:clamp(20px,3.4vw,27px);font-weight:800;min-height:36px}
+#hint{color:#7a6f45;min-height:24px}
+.guessRow{display:flex;gap:10px;justify-content:center;margin:18px 0;flex-wrap:wrap}
+.guessRow input{width:170px;padding:15px;font-size:22px;text-align:center;border:2px solid #d8c88f;border-radius:11px}
+.guessRow button{background:#2b6cb0;color:#fff;border:0;border-radius:11px;padding:15px 26px;font-size:17px;font-weight:800;cursor:pointer}
+.guessRow button:disabled{opacity:.45;cursor:not-allowed}
+.stats{display:flex;gap:11px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.stat{background:#fdf3d8;border-radius:10px;padding:10px 16px;font-size:14px}.stat b{display:block;font-size:20px}
+.track{height:14px;background:#f0e4bb;border-radius:8px;position:relative;margin:22px 4px 6px}
+.track i{position:absolute;top:-4px;width:6px;height:22px;background:#c0392b;border-radius:3px;transform:translateX(-3px)}
+.track .zone{position:absolute;top:0;height:100%;background:#a8d08d;border-radius:8px;opacity:.75}
+.labels{display:flex;justify-content:space-between;font-size:12px;color:#7a6f45}
+.history{margin-top:18px;display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.chip{background:#eef4fb;border:1px solid #bcd3ec;border-radius:18px;padding:6px 13px;font-size:14px}
+.chip.low{border-color:#e8b4a0;background:#fdf0e9}.chip.high{border-color:#a8c8e8}
+#again{background:#dd8a1d;color:#fff;border:0;border-radius:11px;padding:14px 24px;font-weight:800;font-size:16px;cursor:pointer;margin-top:18px}
+.err{color:#b02a1e;font-weight:700;min-height:22px}
+footer{text-align:center;padding:24px;color:#93865c;font-size:13px}
