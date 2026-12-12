@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>#13 Number Guessing — Beginner</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#fdf3d8;color:#33301f}
+header{padding:22px 5vw 4px;display:flex;gap:15px;align-items:center;max-width:820px;margin:auto}
+.logo{width:56px;height:56px}h1{margin:0;font-size:clamp(24px,4vw,36px)}
+.badge{background:#2b6cb0;color:#fff;font-size:11px;padding:3px 10px;border-radius:11px;vertical-align:middle}
+main{max-width:820px;margin:auto;padding:16px 5vw 48px}
+.levels{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+.levels button{flex:1;min-width:150px;padding:15px;border-radius:13px;border:3px solid #e2cf96;background:#fff;cursor:pointer;font-size:15px;text-align:left}
+.levels button.active{border-color:#2b6cb0;background:#e8f1fb}
+.levels b{display:block;font-size:18px}
+.panel{background:#fff;border:1px solid #e8dcb4;border-radius:16px;padding:26px;text-align:center}
+#feedback{font-size:clamp(20px,3.4vw,27px);font-weight:800;min-height:36px}
+#hint{color:#7a6f45;min-height:24px}
+.guessRow{display:flex;gap:10px;justify-content:center;margin:18px 0;flex-wrap:wrap}
+.guessRow input{width:170px;padding:15px;font-size:22px;text-align:center;border:2px solid #d8c88f;border-radius:11px}
+.guessRow button{background:#2b6cb0;color:#fff;border:0;border-radius:11px;padding:15px 26px;font-size:17px;font-weight:800;cursor:pointer}
+.guessRow button:disabled{opacity:.45;cursor:not-allowed}
+.stats{display:flex;gap:11px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.stat{background:#fdf3d8;border-radius:10px;padding:10px 16px;font-size:14px}.stat b{display:block;font-size:20px}
+.track{height:14px;background:#f0e4bb;border-radius:8px;position:relative;margin:22px 4px 6px}
+.track i{position:absolute;top:-4px;width:6px;height:22px;background:#c0392b;border-radius:3px;transform:translateX(-3px)}
+.track .zone{position:absolute;top:0;height:100%;background:#a8d08d;border-radius:8px;opacity:.75}
+.labels{display:flex;justify-content:space-between;font-size:12px;color:#7a6f45}
+.history{margin-top:18px;display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.chip{background:#eef4fb;border:1px solid #bcd3ec;border-radius:18px;padding:6px 13px;font-size:14px}
+.chip.low{border-color:#e8b4a0;background:#fdf0e9}.chip.high{border-color:#a8c8e8}
+#again{background:#dd8a1d;color:#fff;border:0;border-radius:11px;padding:14px 24px;font-weight:800;font-size:16px;cursor:pointer;margin-top:18px}
+.err{color:#b02a1e;font-weight:700;min-height:22px}
+footer{text-align:center;padding:24px;color:#93865c;font-size:13px}
+</style></head><body>
+<header>
+<svg class="logo" viewBox="0 0 64 64" aria-label="Number Guessing logo"><circle cx="32" cy="32" r="27" fill="#fff" stroke="#2b6cb0" stroke-width="4"/><text x="32" y="44" text-anchor="middle" font-family="Georgia" font-size="34" font-weight="bold" fill="#2b6cb0">?</text></svg>
+<div><h1>#13 Number Guessing <span class="badge">Beginner</span></h1><div style="color:#7a6f45">I picked a secret number. Fewer guesses = more points.</div></div>
+</header>
+<main>
+<div class="levels" id="levels">
+<button data-level="easy"><b>Easy</b>1–50 · 10 attempts</button>
+<button data-level="medium"><b>Medium</b>1–100 · 8 attempts</button>
+<button data-level="hard"><b>Hard</b>1–500 · 10 attempts</button>
+</div>
+<div class="panel">
+<div id="feedback">Pick a level to start</div>
+<div id="hint"></div>
+<div class="track" id="track"><div class="zone" id="zone"></div></div>
+<div class="labels"><span id="minLabel">1</span><span id="maxLabel">100</span></div>
+<form class="guessRow" id="guessForm">
+<input id="guess" type="number" inputmode="numeric" placeholder="Your guess" aria-label="Your guess">
+<button id="guessBtn" type="submit">Guess</button>
+</form>
+<p class="err" id="err"></p>
+<div class="stats">
+<span class="stat">Attempts left<b id="left">—</b></span>
+<span class="stat">Guesses used<b id="used">0</b></span>
+<span class="stat">Score if you win now<b id="scoreNow">—</b></span>
+<span class="stat">Best score (this level)<b id="best">—</b></span>
+<span class="stat">Games won<b id="won">0</b></span>
+</div>
+<div class="history" id="history"></div>
+<button id="again" hidden>Play again</button>
+</div>
+</main>
+<footer>Built by MITHAIGHAR TOUFIQ</footer>
+<script>
+"use strict";
+const LEVELS={easy:{max:50,attempts:10,label:"Easy"},
+              medium:{max:100,attempts:8,label:"Medium"},
+              hard:{max:500,attempts:10,label:"Hard"}};
+const KEY="tousi-number-guessing-v1";
+let records={best:{},won:0};
+try{const r=JSON.parse(localStorage.getItem(KEY));if(r&&r.best)records=r;}catch(e){}
+let game=null;
+const $=id=>document.getElementById(id);
+function save(){try{localStorage.setItem(KEY,JSON.stringify(records));}catch(e){}}
+function scoreFor(level,guessesUsed){
+  // Base by range size, minus a penalty per extra guess; never below 10.
+  return Math.max(10,Math.round(Math.log2(LEVELS[level].max)*20)-(guessesUsed-1)*15);
+}
+function start(level){
+  const cfg=LEVELS[level];
+  game={level,secret:1+Math.floor(Math.random()*cfg.max),left:cfg.attempts,used:0,
+        lo:1,hi:cfg.max,over:false,history:[]};
+  document.querySelectorAll("#levels button").forEach(b=>b.classList.toggle("active",b.dataset.level===level));
+  $("feedback").textContent="I am thinking of a number between 1 and "+cfg.max;
+  $("hint").textContent="You have "+cfg.attempts+" attempts. The green zone shows where the number can still be.";
+  $("err").textContent="";$("guess").value="";$("guess").disabled=false;$("guessBtn").disabled=false;
+  $("again").hidden=true;$("minLabel").textContent="1";$("maxLabel").textContent=cfg.max;
+  render();$("guess").focus();
+}
+function render(){
+  if(!game)return;
+  const cfg=LEVELS[game.level];
+  $("left").textContent=game.left;
+  $("used").textContent=game.used;
+  $("scoreNow").textContent=game.over?"—":scoreFor(game.level,game.used+1);
+  $("best").textContent=records.best[game.level]||"—";
+  $("won").textContent=records.won;
+  const zone=$("zone");
+  zone.style.left=((game.lo-1)/cfg.max*100)+"%";
+  zone.style.width=((game.hi-game.lo+1)/cfg.max*100)+"%";
+  document.querySelectorAll("#track i").forEach(n=>n.remove());
+  game.history.forEach(h=>{
+    const mark=document.createElement("i");
+    mark.style.left=(h.value/cfg.max*100)+"%";
+    mark.title=String(h.value);
+    $("track").appendChild(mark);
+  });
+  $("history").innerHTML=game.history.map(h=>
+    '<span class="chip '+(h.result==="low"?"low":h.result==="high"?"high":"")+'">'+h.value+
+    (h.result==="low"?" — too low":h.result==="high"?" — too high":" — correct")+"</span>").join("");
+}
+function endGame(wonGame){
+  game.over=true;$("guess").disabled=true;$("guessBtn").disabled=true;$("again").hidden=false;
+  if(wonGame){
+    const score=scoreFor(game.level,game.used);
+    records.won++;
+    const isBest=!records.best[game.level]||score>records.best[game.level];
+    if(isBest)records.best[game.level]=score;
+    save();
+    $("feedback").textContent="Correct! The number was "+game.secret;
+    $("hint").textContent="You used "+game.used+" guess(es) and scored "+score+" points"+(isBest?" — new best for "+LEVELS[game.level].label+"!":".");
+  }else{
+    $("feedback").textContent="Out of attempts. The number was "+game.secret;
+    $("hint").textContent="Tip: always guess the middle of the green zone — that halves the search every time.";
+  }
+  render();
+}
+$("guessForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  $("err").textContent="";
+  if(!game){$("err").textContent="Pick a level first.";return;}
+  if(game.over){$("err").textContent="Game over — press Play again.";return;}
+  const raw=$("guess").value.trim(),value=Number(raw),cfg=LEVELS[game.level];
+  if(raw===""||!Number.isInteger(value)){$("err").textContent="Enter a whole number.";return;}
+  if(value<1||value>cfg.max){$("err").textContent="Guess must be between 1 and "+cfg.max+".";return;}
+  if(game.history.some(h=>h.value===value)){$("err").textContent="You already guessed "+value+" — try a different number.";return;}
+  game.used++;game.left--;
+  const diff=Math.abs(value-game.secret);
+  if(value===game.secret){
+    game.history.push({value,result:"hit"});game.lo=game.hi=value;
+    endGame(true);return;
+  }
+  if(value<game.secret){game.history.push({value,result:"low"});game.lo=Math.max(game.lo,value+1);
+    $("feedback").textContent=value+" is too low — go higher";}
+  else{game.history.push({value,result:"high"});game.hi=Math.min(game.hi,value-1);
+    $("feedback").textContent=value+" is too high — go lower";}
+  const range=cfg.max;
+  $("hint").textContent=diff<=Math.max(2,range*0.03)?"Burning hot — very close now.":
+    diff<=range*0.1?"Warm — getting closer.":
+    diff<=range*0.25?"Cool — still some distance away.":"Cold — far from the number.";
+  $("guess").value="";$("guess").focus();
+  if(game.left<=0){endGame(false);return;}
+  render();
+});
+document.querySelectorAll("#levels button").forEach(b=>b.onclick=()=>start(b.dataset.level));
+$("again").onclick=()=>start(game?game.level:"medium");
+start("medium");
+</script></body></html>
