@@ -28,7 +28,7 @@ Guess the secret number with difficulty levels, hints, scoring and a persistent 
 
 ```mermaid
 flowchart LR
-    A[User] --> B[13 Number Guessing (Beginner)]
+    A[User] --> B["13 Number Guessing (Beginner)"]
     B --> C[Core Features]
     C --> D[Result]
 ```
